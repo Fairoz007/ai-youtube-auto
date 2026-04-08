@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-8">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+            <a href="/projects" class="w-10 h-10 rounded-xl bg-gray-800 flex items-center justify-center hover:bg-gray-700 transition">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="text-3xl font-extrabold">{{ project.title }}</h1>
+            <span class="px-3 py-1 bg-blue-900/30 text-blue-400 text-xs font-black rounded-full border border-blue-800/50 uppercase">
+                {{ project.status }}
+            </span>
+        </div>
+        <div class="flex space-x-3">
+            <form action="/projects/{{ project.id }}/generate" method="POST">
+                <input type="hidden" name="type" value="render">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-6 rounded-xl flex items-center space-x-2 transition shadow-lg shadow-blue-900/30">
+                    <i class="fas fa-play"></i>
+                    <span>Full Render</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left: Preview & Status -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="glass-card rounded-3xl overflow-hidden aspect-[9/16] max-h-[700px] mx-auto bg-black relative flex items-center justify-center border-4 border-gray-800 shadow-2xl">
+                {% if project.output_path %}
+                    <video src="/{{ project.output_path }}" controls class="w-full h-full object-cover"></video>
+                {% else %}
+                    <div class="text-center p-12">
+                        <div class="w-20 h-20 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-700 text-3xl">
+                            <i class="fas fa-film"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-400">Ready to Render</h3>
+                        <p class="text-gray-600 mt-2">Generate script, voice, and subtitles first or click Full Render.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl">
+                <h3 class="text-lg font-bold mb-4 flex items-center">
+                    <i class="fas fa-stream text-blue-500 mr-2"></i> Generation Roadmap
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full {{ 'bg-green-500' if project.script else 'bg-gray-700' }} flex items-center justify-center text-xs">
+                                <i class="fas {{ 'fa-check' if project.script else 'fa-pencil-alt' }}"></i>
+                            </div>
+                            <span class="{{ 'text-white font-bold' if project.script else 'text-gray-500' }}">Script Generation</span>
+                        </div>
+                        <form action="/projects/{{ project.id }}/generate" method="POST">
+                            <input type="hidden" name="type" value="script">
+                            <button type="submit" class="text-xs font-bold text-blue-500 hover:underline uppercase">Regenerate</button>
+                        </form>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full {{ 'bg-green-500' if project.audio_asset_id else 'bg-gray-700' }} flex items-center justify-center text-xs">
+                                <i class="fas {{ 'fa-check' if project.audio_asset_id else 'fa-microphone' }}"></i>
+                            </div>
+                            <span class="{{ 'text-white font-bold' if project.audio_asset_id else 'text-gray-500' }}">Voice Narration</span>
+                        </div>
+                        <form action="/projects/{{ project.id }}/generate" method="POST">
+                            <input type="hidden" name="type" value="voice">
+                            <button type="submit" class="text-xs font-bold text-blue-500 hover:underline uppercase">Regenerate</button>
+                        </form>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full {{ 'bg-green-500' if project.subtitle_asset_id else 'bg-gray-700' }} flex items-center justify-center text-xs">
+                                <i class="fas {{ 'fa-check' if project.subtitle_asset_id else 'fa-closed-captioning' }}"></i>
+                            </div>
+                            <span class="{{ 'text-white font-bold' if project.subtitle_asset_id else 'text-gray-500' }}">AI Subtitles</span>
+                        </div>
+                        <form action="/projects/{{ project.id }}/generate" method="POST">
+                            <input type="hidden" name="type" value="subtitles">
+                            <button type="submit" class="text-xs font-bold text-blue-500 hover:underline uppercase">Regenerate</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Script & Settings -->
+        <div class="space-y-8">
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold flex items-center">
+                        <i class="fas fa-file-alt text-purple-500 mr-2"></i> Story Script
+                    </h3>
+                    <button class="text-xs bg-gray-800 hover:bg-gray-700 px-3 py-1 rounded-lg text-gray-400">Edit</button>
+                </div>
+                <div class="bg-gray-950 p-4 rounded-xl border border-gray-800/50 min-h-[200px] text-gray-300 text-sm leading-relaxed">
+                    {{ project.script | default("No script generated yet. Use the roadmap to generate one.") }}
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl">
+                <h3 class="text-lg font-bold mb-4 flex items-center">
+                    <i class="fas fa-cog text-gray-500 mr-2"></i> Project Metadata
+                </h3>
+                <div class="space-y-4 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Story Type</span>
+                        <span class="font-bold">{{ project.story_type }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Duration</span>
+                        <span class="font-bold">{{ project.duration }}s</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Voice</span>
+                        <span class="font-bold">{{ project.selected_voice }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Subtitle Style</span>
+                        <span class="font-bold text-blue-400">{{ project.subtitle_style }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Created At</span>
+                        <span class="font-bold">{{ project.created_at.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card p-6 rounded-2xl border-orange-500/20">
+                <h3 class="text-lg font-bold mb-4 flex items-center text-orange-500">
+                    <i class="fab fa-youtube mr-2"></i> YouTube Upload
+                </h3>
+                <button onclick="showToast('YouTube connection coming soon!', 'info')" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-orange-900/30 flex items-center justify-center space-x-2">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Upload as Short</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

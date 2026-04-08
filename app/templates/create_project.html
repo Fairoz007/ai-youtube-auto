@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="glass-card p-10 rounded-3xl shadow-2xl transition transform animate-fade-in-up">
+        <div class="flex items-center space-x-4 mb-8">
+            <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-blue-900/40">
+                <i class="fas fa-magic"></i>
+            </div>
+            <div>
+                <h1 class="text-3xl font-extrabold">Generate New Story Short</h1>
+                <p class="text-gray-400">Configure your parameters and let AI build the magic.</p>
+            </div>
+        </div>
+
+        <form action="/projects/create" method="POST" class="space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Left Column -->
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-3" for="title">Project Title</label>
+                        <input type="text" id="title" name="title" placeholder="e.g. The Midnight Shadow" required 
+                            class="w-full bg-gray-800/50 border border-gray-700/50 rounded-xl px-4 py-3.5 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-gray-100 placeholder-gray-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-3" for="story_type">Story Type</label>
+                        <select name="story_type" id="story_type" required 
+                            class="w-full bg-gray-800/50 border border-gray-700/50 rounded-xl px-4 py-3.5 focus:outline-none focus:border-blue-500 transition-all text-gray-100 appearance-none">
+                            <option value="Horror">Horror</option>
+                            <option value="Mystery">Mystery</option>
+                            <option value="Thriller">Thriller</option>
+                            <option value="Sad Story">Sad Story</option>
+                            <option value="Confession">Confession</option>
+                            <option value="Motivational">Motivational</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-3" for="duration">Target Duration (Seconds)</label>
+                        <select name="duration" id="duration" required 
+                            class="w-full bg-gray-800/50 border border-gray-700/50 rounded-xl px-4 py-3.5 focus:outline-none focus:border-blue-500 transition-all text-gray-100 appearance-none">
+                            <option value="30">30 Seconds</option>
+                            <option value="45">45 Seconds</option>
+                            <option value="60" selected>60 Seconds</option>
+                            <option value="90">90 Seconds (Long-form Short)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-3" for="category">Video Category</label>
+                        <select name="category" id="category" required 
+                            class="w-full bg-gray-800/50 border border-gray-700/50 rounded-xl px-4 py-3.5 focus:outline-none focus:border-blue-500 transition-all text-gray-100 appearance-none">
+                            {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat | title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-3" for="voice">Narration Voice</label>
+                        <select name="voice" id="voice" required 
+                            class="w-full bg-gray-800/50 border border-gray-700/50 rounded-xl px-4 py-3.5 focus:outline-none focus:border-blue-500 transition-all text-gray-100 appearance-none">
+                            {% for voice in voices %}
+                                <option value="{{ voice }}">{{ voice }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-3" for="subtitle_style">Subtitle Style</label>
+                        <select name="subtitle_style" id="subtitle_style" required 
+                            class="w-full bg-gray-800/50 border border-gray-700/50 rounded-xl px-4 py-3.5 focus:outline-none focus:border-blue-500 transition-all text-gray-100 appearance-none">
+                            {% for style in subtitle_styles %}
+                                <option value="{{ style }}">{{ style }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="space-y-4 pt-2">
+                        <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-2xl border border-gray-700/30">
+                            <label class="flex flex-col">
+                                <span class="font-semibold">Overlay Title</span>
+                                <span class="text-[10px] text-gray-500 uppercase">Displays project title in first 3s</span>
+                            </label>
+                            <input type="checkbox" name="title_overlay" value="true" checked class="w-6 h-6 rounded border-gray-700 text-blue-600 focus:ring-blue-500 bg-gray-900">
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-2xl border border-gray-700/30">
+                            <label class="flex flex-col">
+                                <span class="font-semibold">Background Music</span>
+                                <span class="text-[10px] text-gray-500 uppercase">Auto-mixes cinematic background audio</span>
+                            </label>
+                            <input type="checkbox" name="background_music" value="true" checked class="w-6 h-6 rounded border-gray-700 text-blue-600 focus:ring-blue-500 bg-gray-900">
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-gray-800/30 rounded-2xl border border-gray-700/30">
+                            <label class="flex flex-col">
+                                <span class="font-semibold">Auto-Upload to YouTube</span>
+                                <span class="text-[10px] text-gray-500 uppercase text-orange-500">Requires OAuth setup</span>
+                            </label>
+                            <input type="checkbox" name="auto_upload" value="true" class="w-6 h-6 rounded border-gray-700 text-blue-600 focus:ring-blue-500 bg-gray-900">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-gray-800">
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-5 rounded-2xl text-xl shadow-2xl transition transform hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center space-x-3">
+                    <i class="fas fa-rocket"></i>
+                    <span>Initialize Project</span>
+                </button>
+                <p class="text-center text-xs text-gray-500 mt-4">Video rendering usually takes 2-5 minutes depending on duration.</p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    @keyframes fade-in-up {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+        animation: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+</style>
+{% endblock %}

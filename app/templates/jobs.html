@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-extrabold flex items-center">
+        <i class="fas fa-tasks text-orange-500 mr-3"></i> Job Queue
+    </h1>
+    <div class="flex space-x-2">
+        <span class="px-3 py-1 bg-gray-800 text-xs font-bold rounded-lg border border-gray-700 uppercase tracking-widest text-gray-400">
+            Current Workers: 1
+        </span>
+    </div>
+</div>
+
+<div class="space-y-12">
+    <!-- Render Queue -->
+    <div class="glass-card rounded-2xl p-8">
+        <h3 class="text-xl font-bold mb-6 flex items-center">
+            <i class="fas fa-video text-gray-500 mr-2"></i> Render Queue
+        </h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-xs font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800">
+                        <th class="pb-4 px-4 text-left">Job ID</th>
+                        <th class="pb-4 px-4 text-left">Project</th>
+                        <th class="pb-4 px-4 text-left">Status</th>
+                        <th class="pb-4 px-4 text-left">Started At</th>
+                        <th class="pb-4 px-4 text-left">Completed At</th>
+                        <th class="pb-4 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800/50">
+                    {% if renders %}
+                        {% for job in renders %}
+                        <tr class="hover:bg-white/5 transition">
+                            <td class="py-5 px-4 font-mono text-[10px] text-gray-500">RENDER_{{ job.id }}</td>
+                            <td class="py-5 px-4 font-bold text-gray-300">Project {{ job.project_id }}</td>
+                            <td class="py-5 px-4">
+                                {% if job.status == 'completed' %}
+                                    <span class="px-2 py-1 bg-green-500/20 text-green-400 text-[10px] font-bold rounded-lg border border-green-500/30">
+                                        <i class="fas fa-check-circle mr-1 text-[8px]"></i> COMPLETED
+                                    </span>
+                                {% elif job.status == 'failed' %}
+                                    <span class="px-2 py-1 bg-red-500/20 text-red-400 text-[10px] font-bold rounded-lg border border-red-500/30">
+                                        <i class="fas fa-times-circle mr-1 text-[8px]"></i> FAILED
+                                    </span>
+                                {% else %}
+                                    <span class="px-2 py-1 bg-blue-500/20 text-blue-400 text-[10px] font-bold rounded-lg border border-blue-500/30">
+                                        <i class="fas fa-sync fa-spin mr-1 text-[8px]"></i> PROCESSING
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-5 px-4 text-sm text-gray-500">{{ job.started_at.strftime('%H:%M:%S') if job.started_at else '-' }}</td>
+                            <td class="py-5 px-4 text-sm text-gray-500">{{ job.completed_at.strftime('%H:%M:%S') if job.completed_at else '-' }}</td>
+                            <td class="py-5 px-4 text-right">
+                                <a href="/projects/{{ job.project_id }}" class="text-xs font-bold text-blue-500 hover:underline uppercase">View Project</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="py-12 text-center text-gray-600 italic">No renders in queue. Start rendering a project to see it here.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Upload Queue -->
+    <div class="glass-card rounded-2xl p-8">
+        <h3 class="text-xl font-bold mb-6 flex items-center">
+            <i class="fab fa-youtube text-gray-500 mr-2"></i> YouTube Upload Queue
+        </h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-xs font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800">
+                        <th class="pb-4 px-4">Upload ID</th>
+                        <th class="pb-4 px-4">Platform</th>
+                        <th class="pb-4 px-4">Status</th>
+                        <th class="pb-4 px-4">Timestamp</th>
+                        <th class="pb-4 px-4 text-right">Result</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800/50">
+                    {% if uploads %}
+                        {% for job in uploads %}
+                        <tr class="hover:bg-white/5 transition">
+                            <td class="py-5 px-4 font-mono text-[10px] text-gray-500">UPLOAD_{{ job.id }}</td>
+                            <td class="py-5 px-4 font-bold text-gray-300">{{ job.platform }}</td>
+                            <td class="py-5 px-4">
+                                {% if job.status == 'completed' %}
+                                    <span class="px-2 py-1 bg-green-500/20 text-green-400 text-[10px] font-bold rounded-lg border border-green-500/30 uppercase">Completed</span>
+                                {% else %}
+                                    <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 text-[10px] font-bold rounded-lg border border-yellow-500/30 uppercase">{{ job.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 px-4 text-sm text-gray-500">{{ job.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="py-4 px-4 text-right">
+                                {% if job.uploaded_url %}
+                                    <a href="{{ job.uploaded_url }}" target="_blank" class="text-xs font-bold text-blue-500 hover:underline uppercase">View Video</a>
+                                {% else %}
+                                    <span class="text-gray-600">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-gray-600 italic">No uploads in queue. Enable Auto-Upload in project settings.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
