@@ -41,13 +41,16 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
         "total_uploaded": total_uploaded
     }
     
-    return templates.TemplateResponse("dashboard.html", {
-        "request": request,
-        "title": "Dashboard",
-        "active_page": "dashboard",
-        "stats": stats,
-        "recent_projects": recent_projects
-    })
+    return templates.TemplateResponse(
+        request=request, 
+        name="dashboard.html", 
+        context={
+            "title": "Dashboard",
+            "active_page": "dashboard",
+            "stats": stats,
+            "recent_projects": recent_projects
+        }
+    )
 
 @app.get("/projects/create", response_class=HTMLResponse)
 async def create_project_page(request: Request, db: Session = Depends(get_db)):
@@ -55,14 +58,17 @@ async def create_project_page(request: Request, db: Session = Depends(get_db)):
     voices = ["Male Deep", "Female Soft", "Creepy Whisper", "Story Narrator"]
     subtitle_styles = ["TikTok Bold", "Cinematic White", "Horror Red", "Documentary"]
     
-    return templates.TemplateResponse("create_project.html", {
-        "request": request,
-        "title": "Create New Project",
-        "active_page": "projects",
-        "categories": categories,
-        "voices": voices,
-        "subtitle_styles": subtitle_styles
-    })
+    return templates.TemplateResponse(
+        request=request, 
+        name="create_project.html", 
+        context={
+            "title": "Create New Project",
+            "active_page": "projects",
+            "categories": categories,
+            "voices": voices,
+            "subtitle_styles": subtitle_styles
+        }
+    )
 
 @app.post("/projects/create")
 async def create_project(
@@ -95,22 +101,28 @@ async def create_project(
 @app.get("/projects", response_class=HTMLResponse)
 async def list_projects(request: Request, db: Session = Depends(get_db)):
     projects = db.exec(select(Project).order_by(Project.created_at.desc())).all()
-    return templates.TemplateResponse("projects.html", {
-        "request": request,
-        "title": "Projects",
-        "active_page": "projects",
-        "projects": projects
-    })
+    return templates.TemplateResponse(
+        request=request, 
+        name="projects.html", 
+        context={
+            "title": "Projects",
+            "active_page": "projects",
+            "projects": projects
+        }
+    )
 
 @app.get("/videos", response_class=HTMLResponse)
 async def list_videos(request: Request, db: Session = Depends(get_db)):
     videos = db.exec(select(VideoAsset).order_by(VideoAsset.created_at.desc())).all()
-    return templates.TemplateResponse("video_library.html", {
-        "request": request,
-        "title": "Video Library",
-        "active_page": "videos",
-        "videos": videos
-    })
+    return templates.TemplateResponse(
+        request=request, 
+        name="video_library.html", 
+        context={
+            "title": "Video Library",
+            "active_page": "videos",
+            "videos": videos
+        }
+    )
 
 @app.get("/projects/{project_id}", response_class=HTMLResponse)
 async def project_detail(project_id: int, request: Request, db: Session = Depends(get_db)):
@@ -120,13 +132,16 @@ async def project_detail(project_id: int, request: Request, db: Session = Depend
     
     video_asset = db.get(VideoAsset, project.selected_video_asset_id) if project.selected_video_asset_id else None
     
-    return templates.TemplateResponse("project_detail.html", {
-        "request": request,
-        "title": project.title,
-        "active_page": "projects",
-        "project": project,
-        "video": video_asset
-    })
+    return templates.TemplateResponse(
+        request=request, 
+        name="project_detail.html", 
+        context={
+            "title": project.title,
+            "active_page": "projects",
+            "project": project,
+            "video": video_asset
+        }
+    )
 
 @app.post("/projects/{project_id}/generate")
 async def trigger_generation(project_id: int, type: str = Form(...)):
@@ -148,13 +163,16 @@ async def list_jobs(request: Request, db: Session = Depends(get_db)):
     render_jobs = db.exec(select(RenderJob).order_by(RenderJob.started_at.desc())).all()
     upload_jobs = db.exec(select(UploadJob).order_by(UploadJob.created_at.desc())).all()
     
-    return templates.TemplateResponse("jobs.html", {
-        "request": request,
-        "title": "Job Queue",
-        "active_page": "jobs",
-        "renders": render_jobs,
-        "uploads": upload_jobs
-    })
+    return templates.TemplateResponse(
+        request=request, 
+        name="jobs.html", 
+        context={
+            "title": "Job Queue",
+            "active_page": "jobs",
+            "renders": render_jobs,
+            "uploads": upload_jobs
+        }
+    )
 
 @app.post("/videos/upload")
 async def upload_video_file(
@@ -185,12 +203,15 @@ async def upload_video_file(
 
 @app.get("/settings", response_class=HTMLResponse)
 async def settings_page(request: Request):
-    return templates.TemplateResponse("base.html", { # Simple placeholder for now
-        "request": request,
-        "title": "Settings",
-        "active_page": "settings",
-        "content_placeholder": "Settings implementation details go here."
-    })
+    return templates.TemplateResponse(
+        request=request, 
+        name="base.html", 
+        context={
+            "title": "Settings",
+            "active_page": "settings",
+            "content_placeholder": "Settings implementation details go here."
+        }
+    )
 
 if __name__ == "__main__":
     uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

@@ -4,10 +4,7 @@ sqlalchemy==2.0.31
 pydantic-settings==2.3.4
 jinja2==3.1.4
 python-multipart==0.0.9
-faster-whisper==1.0.3
-ollama==0.2.1
 requests==2.32.3
-celery[redis]==5.4.0
 redis==5.0.7
 google-api-python-client==2.136.0
 google-auth-oauthlib==1.2.0
@@ -17,4 +14,8 @@ sqlmodel==0.0.19
 aiofiles==23.2.1
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
-ffmpeg-python==0.2.0
+gTTS==2.5.1
+ollama==0.2.1
+faster-whisper==1.0.3
+openai-whisper==20231117
+static-ffmpeg==2.5
